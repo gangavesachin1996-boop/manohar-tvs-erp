@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manohar TVS - ERP Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="topbar">
+    <h2>MANOHAR <span>TVS</span> | Sales ERP</h2>
+    <div>
+      <strong id="uInfo">-</strong>
+      <button class="logout-btn" onclick="localStorage.removeItem('tvs_user'); location.href='index.html';">Logout</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="sidebar">
+      <button class="nav-btn active" onclick="openTab('dash', this)">Dashboard</button>
+      <button class="nav-btn" onclick="openTab('enq', this)">1. Customer Enquiry</button>
+      <button class="nav-btn" onclick="openTab('quote', this)">2. Bike Quotation (PDF)</button>
+      <button class="nav-btn" onclick="openTab('book', this)">3. Booking Form</button>
+      <button class="nav-btn" id="mSale" onclick="openTab('sale', this)">4. Final Sale Punch</button>
+      <button class="nav-btn" onclick="openTab('stock', this)">5. Vehicle Stock</button>
+      <button class="nav-btn" id="mRep" onclick="openTab('rep', this)">6. Reports &amp; Export</button>
+      <button class="nav-btn" id="mAdm" onclick="openTab('adm', this)">7. Branch &amp; Users</button>
+    </div>
+
+    <div class="content">
+      <div id="t-dash" class="sec active">
+        <div class="stats">
+          <div class="s-box"><h4>Enquiries</h4><p id="cEnq">0</p></div>
+          <div class="s-box" style="border-left-color:#f59e0b;"><h4>Bookings</h4><p id="cBook">0</p></div>
+          <div class="s-box" style="border-left-color:#16a34a;"><h4>Sales Punched</h4><p id="cSale">0</p></div>
+          <div class="s-box" style="border-left-color:#dc2626;"><h4>In Stock</h4><p id="cStock">0</p></div>
+        </div>
+        <div class="card">
+          <h3>Recent Completed Sales</h3>
+          <table><thead><tr><th>Customer</th><th>Model</th><th>Chassis No</th><th>Branch</th><th>Status</th></tr></thead><tbody id="tbDash"></tbody></table>
+        </div>
+      </div>
+
+      <div id="t-enq" class="sec">
+        <div class="card">
+          <h3>Customer Enquiry</h3>
+          <form onsubmit="addEnq(event)" class="grid">
+            <div class="fg"><label>Customer Name</label><input id="eName" required></div>
+            <div class="fg"><label>Mobile No</label><input id="eMob" required></div>
+            <div class="fg"><label>TVS Model</label><select id="eMod"><option>TVS Jupiter 125</option><option>TVS Apache RTR 160</option><option>TVS Raider 125</option><option>TVS iQube Electric</option></select></div>
+            <div class="fg"><label>Follow-up Date</label><input type="date" id="eDate" required></div>
+            <div class="fg"><button class="btn" type="submit">Save Enquiry</button></div>
+          </form>
+          <table><thead><tr><th>Name</th><th>Mobile</th><th>Model</th><th>Date</th><th>Staff</th></tr></thead><tbody id="tbEnq"></tbody></table>
+        </div>
+      </div>
+
+      <div id="t-quote" class="sec">
+        <div class="card">
+          <h3>Bike On-Road Quotation</h3>
+          <div class="grid no-print">
+            <div class="fg"><label>Customer Name</label><input id="qCust" oninput="calcQ()"></div>
+            <div class="fg"><label>Model &amp; Colour</label><input id="qMod" value="TVS Jupiter 125 (Blue)" oninput="calcQ()"></div>
+            <div class="fg"><label>Ex-Showroom (₹)</label><input type="number" id="qEx" value="88000" oninput="calcQ()"></div>
+            <div class="fg"><label>RTO &amp; Tax (₹)</label><input type="number" id="qRto" value="10500" oninput="calcQ()"></div>
+            <div class="fg"><label>Insurance (₹)</label><input type="number" id="qIns" value="6200" oninput="calcQ()"></div>
+            <div class="fg"><label>Accessories (₹)</label><input type="number" id="qAcc" value="2500" oninput="calcQ()"></div>
+            <div class="fg"><label>Discount (₹)</label><input type="number" id="qDisc" value="1000" oninput="calcQ()"></div>
+          </div>
+          <div class="q-box">
+            <h3>MANOHAR TVS — Makhmalabad, Nashik</h3>
+            <p>Customer: <strong id="pCust">-</strong> | Model: <strong id="pMod">-</strong></p>
+            <h2 style="color:#1d4ed8; margin:10px 0;">On-Road Price: <span id="pTot">₹0</span></h2>
+            <button class="btn no-print" style="background:#16a34a;" onclick="window.print()">Print / Save PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="t-book" class="sec">
+        <div class="card">
+          <h3>Vehicle Booking</h3>
+          <form onsubmit="addBook(event)" class="grid">
+            <div class="fg"><label>Customer Name</label><input id="bName" required></div>
+            <div class="fg"><label>Model &amp; Colour</label><input id="bMod" required></div>
+            <div class="fg"><label>Booking Amount (₹)</label><input type="number" id="bAmt" required></div>
+            <div class="fg"><label>Payment Mode</label><select id="bMode"><option>UPI / PhonePe</option><option>Cash</option></select></div>
+            <div class="fg"><button class="btn" type="submit">Confirm Booking</button></div>
+          </form>
+          <table><thead><tr><th>Receipt</th><th>Customer</th><th>Model</th><th>Amount</th><th>Mode</th></tr></thead><tbody id="tbBook"></tbody></table>
+        </div>
+      </div>
+
+      <div id="t-sale" class="sec">
+        <div class="card" style="border-top-color:#16a34a;">
+          <h3>Final Sale Punch (Manager / Admin Only)</h3>
+          <form onsubmit="doSale(event)" class="grid">
+            <div class="fg"><label>Customer Name</label><input id="sCust" required></div>
+            <div class="fg"><label>Select Stock Vehicle</label><select id="sVeh" required></select></div>
+            <div class="fg"><label>Sale Date</label><input type="date" id="sDate" required></div>
+            <div class="fg"><label>Status</label><select id="sStat"><option>Delivered</option><option>PDI Pending</option></select></div>
+            <div class="fg"><button class="btn" style="background:#16a34a;" type="submit">Punch Sale</button></div>
+          </form>
+        </div>
+      </div>
+
+      <div id="t-stock" class="sec">
+        <div class="card" id="trCard">
+          <h3>Stock Transfer Between Branches</h3>
+          <form onsubmit="doTransfer(event)" class="grid">
+            <div class="fg"><label>Vehicle</label><select id="trVeh"></select></div>
+            <div class="fg"><label>To Branch</label><select id="trBr"></select></div>
+            <div class="fg"><button class="btn" type="submit">Transfer</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>All-Branch Vehicle Stock</h3>
+          <table><thead><tr><th>Model</th><th>Colour</th><th>Chassis No</th><th>Engine No</th><th>Branch</th><th>Status</th></tr></thead><tbody id="tbStock"></tbody></table>
+        </div>
+      </div>
+
+      <div id="t-rep" class="sec">
+        <div class="card">
+          <h3>Sales Report</h3>
+          <button class="btn" style="background:#16a34a;" onclick="downloadCsv()">Export Excel (CSV)</button>
+          <table><thead><tr><th>Date</th><th>Customer</th><th>Model</th><th>Chassis</th><th>Branch</th><th>By</th></tr></thead><tbody id="tbRep"></tbody></table>
+        </div>
+      </div>
+
+      <div id="t-adm" class="sec">
+        <div class="card">
+          <h3>Create Showroom Branch</h3>
+          <form onsubmit="addBranch(event)" class="grid">
+            <div class="fg"><label>Branch Name</label><input id="newBr" placeholder="Manohar TVS - Panchavati" required></div>
+            <div class="fg"><button class="btn" type="submit">Add Branch</button></div>
+          </form>
+          <p style="margin-top:10px;">Branches: <strong id="brList">-</strong></p>
+        </div>
+        <div class="card">
+          <h3>Create User Login</h3>
+          <form onsubmit="addUser(event)" class="grid">
+            <div class="fg"><label>User ID</label><input id="nUid" required></div>
+            <div class="fg"><label>Role</label><select id="nRole"><option>Staff</option><option>Manager</option></select></div>
+            <div class="fg"><label>Branch</label><select id="nBr"></select></div>
+            <div class="fg"><button class="btn" type="submit">Create User</button></div>
+          </form>
+          <table><thead><tr><th>User ID</th><th>Role</th><th>Branch</th></tr></thead><tbody id="tbUsr"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+ <script>
+    const usr = JSON.parse(localStorage.getItem('tvs_user')) || { uid: "admin", role: "Admin", branch: "Manohar TVS - Makhmalabad" };
+
+    let branches = JSON.parse(localStorage.getItem('tvs_br')) || Array.of("Manohar TVS - Makhmalabad");
+    let users = JSON.parse(localStorage.getItem('tvs_us')) || Array.of(
+      { uid: "admin", role: "Admin", branch: "Manohar TVS - Makhmalabad" },
+      { uid: "manager1", role: "Manager", branch: "Manohar TVS - Makhmalabad" },
+      { uid: "staff1", role: "Staff", branch: "Manohar TVS - Makhmalabad" }
+    );
+    let enqs = JSON.parse(localStorage.getItem('tvs_eq')) || Array.of(
+      { name: "Rohan Patil", mob: "9823012345", mod: "TVS Raider 125", date: "2026-12-30", by: "staff1" }
+    );
+    let books = JSON.parse(localStorage.getItem('tvs_bk')) || Array.of(
+      { rec: "BK-101", name: "Snehal Deshmukh", mod: "TVS Jupiter 125", amt: "5000", mode: "UPI" }
+    );
+    let stock = JSON.parse(localStorage.getItem('tvs_st')) || Array.of(
+      { id: 1, mod: "TVS Jupiter 125", col: "Blue", ch: "MD626BG45N1A1001", eng: "EG4N198201", br: "Manohar TVS - Makhmalabad", st: "In Stock" },
+      { id: 2, mod: "TVS Apache RTR 160", col: "Red", ch: "MD634KE88N1B2045", eng: "KE8N144512", br: "Manohar TVS - Makhmalabad", st: "In Stock" }
+    );
+    let sales = JSON.parse(localStorage.getItem('tvs_sl')) || new Array();
+
+    document.getElementById('uInfo').textContent = usr.uid + " (" + usr.role + ") | " + usr.branch;
+    if (usr.role === "Staff") {
+      document.getElementById('mSale').style.display = "none";
+      document.getElementById('trCard').style.display = "none";
+    }
+    if (usr.role !== "Admin") {
+      document.getElementById('mAdm').style.display = "none";
+      document.getElementById('mRep').style.display = "none";
+    }
+
+    function openTab(id, btn) {
+      document.querySelectorAll('.sec').forEach(function(s) { s.classList.remove('active'); });
+      document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('active'); });
+      document.getElementById('t-' + id).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function saveAll() {
+      localStorage.setItem('tvs_br', JSON.stringify(branches));
+      localStorage.setItem('tvs_us', JSON.stringify(users));
+      localStorage.setItem('tvs_eq', JSON.stringify(enqs));
+      localStorage.setItem('tvs_bk', JSON.stringify(books));
+      localStorage.setItem('tvs_st', JSON.stringify(stock));
+      localStorage.setItem('tvs_sl', JSON.stringify(sales));
+      draw();
+    }
+
+    function draw() {
+      const avail = stock.filter(function(v) { return v.st === "In Stock"; });
+      document.getElementById('cEnq').textContent = enqs.length;
+      document.getElementById('cBook').textContent = books.length;
+      document.getElementById('cSale').textContent = sales.length;
+      document.getElementById('cStock').textContent = avail.length;
+
+      document.getElementById('tbDash').innerHTML = sales.map(function(s) {
+        return '<tr><td>' + s.cust + '</td><td>' + s.mod + '</td><td>' + s.ch + '</td><td>' + s.br + '</td><td>' + s.stat + '</td></tr>';
+      }).join('');
+
+      document.getElementById('tbRep').innerHTML = sales.map(function(s) {
+        return '<tr><td>' + s.date + '</td><td>' + s.cust + '</td><td>' + s.mod + '</td><td>' + s.ch + '</td><td>' + s.br + '</td><td>' + s.by + '</td></tr>';
+      }).join('');
+
+      document.getElementById('tbEnq').innerHTML = enqs.map(function(e) {
+        return '<tr><td>' + e.name + '</td><td>' + e.mob + '</td><td>' + e.mod + '</td><td>' + e.date + '</td><td>' + e.by + '</td></tr>';
+      }).join('');
+
+      document.getElementById('tbBook').innerHTML = books.map(function(b) {
+        return '<tr><td>' + b.rec + '</td><td>' + b.name + '</td><td>' + b.mod + '</td><td>₹' + b.amt + '</td><td>' + b.mode + '</td></tr>';
+      }).join('');
+
+      document.getElementById('tbStock').innerHTML = stock.map(function(v) {
+        return '<tr><td>' + v.mod + '</td><td>' + v.col + '</td><td>' + v.ch + '</td><td>' + v.eng + '</td><td>' + v.br + '</td><td>' + v.st + '</td></tr>';
+      }).join('');
+
+      document.getElementById('tbUsr').innerHTML = users.map(function(u) {
+        return '<tr><td>' + u.uid + '</td><td>' + u.role + '</td><td>' + u.branch + '</td></tr>';
+      }).join('');
+
+      const opts = avail.map(function(v) {
+        return '<option value="' + v.id + '">' + v.mod + ' - ' + v.ch + '</option>';
+      }).join('');
+      document.getElementById('sVeh').innerHTML = opts;
+      document.getElementById('trVeh').innerHTML = opts;
+
+      document.getElementById('brList').textContent = branches.join(", ");
+      const bOpts = branches.map(function(b) { return '<option>' + b + '</option>'; }).join('');
+      document.getElementById('trBr').innerHTML = bOpts;
+      document.getElementById('nBr').innerHTML = bOpts;
+    }
+
+    function calcQ() {
+      const tot = (Number(document.getElementById('qEx').value) || 0) +
+                  (Number(document.getElementById('qRto').value) || 0) +
+                  (Number(document.getElementById('qIns').value) || 0) +
+                  (Number(document.getElementById('qAcc').value) || 0) -
+                  (Number(document.getElementById('qDisc').value) || 0);
+      document.getElementById('pCust').textContent = document.getElementById('qCust').value || "Customer";
+      document.getElementById('pMod').textContent = document.getElementById('qMod').value;
+      document.getElementById('pTot').textContent = "₹" + tot.toLocaleString('en-IN');
+    }
+
+    function addEnq(e) {
+      e.preventDefault();
+      enqs.push({ name: document.getElementById('eName').value, mob: document.getElementById('eMob').value, mod: document.getElementById('eMod').value, date: document.getElementById('eDate').value, by: usr.uid });
+      e.target.reset();
+      saveAll();
+      alert("Enquiry Saved!");
+    }
+
+    function addBook(e) {
+      e.preventDefault();
+      books.push({ rec: "BK-" + Math.floor(100 + Math.random() * 900), name: document.getElementById('bName').value, mod: document.getElementById('bMod').value, amt: document.getElementById('bAmt').value, mode: document.getElementById('bMode').value });
+      e.target.reset();
+      saveAll();
+      alert("Booking Confirmed!");
+    }
+
+    function doSale(e) {
+      e.preventDefault();
+      const v = stock.find(function(x) { return x.id === Number(document.getElementById('sVeh').value); });
+      if (!v) return;
+      v.st = "Sold";
+      sales.push({ cust: document.getElementById('sCust').value, mod: v.mod, ch: v.ch, br: v.br, date: document.getElementById('sDate').value, stat: document.getElementById('sStat').value, by: usr.uid });
+      e.target.reset();
+      saveAll();
+      alert("Final Sale Punched!");
+    }
+
+    function doTransfer(e) {
+      e.preventDefault();
+      const v = stock.find(function(x) { return x.id === Number(document.getElementById('trVeh').value); });
+      if (v) { v.br = document.getElementById('trBr').value; saveAll(); alert("Stock Transferred!"); }
+    }
+
+    function addBranch(e) {
+      e.preventDefault();
+      const b = document.getElementById('newBr').value.trim();
+      if (b) { branches.push(b); e.target.reset(); saveAll(); alert("Branch Added!"); }
+    }
+
+    function addUser(e) {
+      e.preventDefault();
+      users.push({ uid: document.getElementById('nUid').value, role: document.getElementById('nRole').value, branch: document.getElementById('nBr').value });
+      e.target.reset();
+      saveAll();
+      alert("User Created!");
+    }
+
+    function downloadCsv() {
+      let csv = "Date,Customer,Model,Chassis,Branch,By\n" + sales.map(function(s) {
+        return s.date + "," + s.cust + "," + s.mod + "," + s.ch + "," + s.br + "," + s.by;
+      }).join("\n");
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(Array.of(csv), { type: 'text/csv' }));
+      a.download = "Manohar_TVS_Report.csv";
+      a.click();
+    }
+
+    calcQ();
+    draw();
+  </script>
+</body>
+</html>
