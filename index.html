@@ -17,17 +17,18 @@
       overflow-x: hidden;
     }
 
-    /* Full Screen Watermark Background of TVS All Bikes */
-    body::before {
-      content: "";
+    /* Full Screen Watermark Image Layer */
+    .watermark-layer {
       position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: url('tvs-bg.jpg') center center / cover no-repeat;
-      opacity: 0.42; /* Watermark transparency so bikes are clearly visible behind login */
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0.45;
       z-index: 0;
+      pointer-events: none;
     }
 
-    /* Top Header with TVS Logo */
+    /* Top Header */
     .top-header {
       position: relative;
       z-index: 2;
@@ -35,9 +36,8 @@
       justify-content: space-between;
       align-items: center;
       padding: 0.9rem 5%;
-      background: rgba(9, 25, 48, 0.85);
+      background: rgba(9, 25, 48, 0.88);
       border-bottom: 3px solid #dc2626;
-      backdrop-filter: blur(5px);
       flex-wrap: wrap;
       gap: 10px;
     }
@@ -49,14 +49,13 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
     }
     .tvs-text { font-weight: 900; font-size: 1.5rem; color: #1d4ed8; letter-spacing: 1.5px; font-style: italic; }
     .dealer-info h2 { color: #fff; font-size: 1.35rem; }
     .dealer-info span { color: #f87171; }
     .dealer-info p { color: #cbd5e1; font-size: 0.78rem; }
 
-    /* Center Login Box over Watermark */
+    /* Center Login Box */
     .center-area {
       position: relative;
       z-index: 2;
@@ -70,16 +69,16 @@
     .login-card {
       width: 100%;
       max-width: 410px;
-      background: rgba(255, 255, 255, 0.93);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(8px);
       padding: 2rem;
       border-radius: 14px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
       border-top: 6px solid #dc2626;
       color: #1e293b;
     }
 
-    .login-title { text-align: center; margin-bottom: 1.4rem; }
+    .login-title { text-align: center; margin-bottom: 1.3rem; }
     .login-title h3 { color: #0f294a; font-size: 1.45rem; margin-top: 4px; }
     .login-title p { color: #475569; font-size: 0.82rem; font-weight: 600; }
 
@@ -105,19 +104,19 @@
       font-weight: bold;
       cursor: pointer;
       margin-top: 0.3rem;
-      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.35);
     }
     .btn-login:hover { background: #1e40af; }
 
-    .demo-note {
-      margin-top: 1rem;
-      background: #f1f5f9;
-      padding: 0.7rem;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      border: 1px dashed #64748b;
+    .bg-picker-btn {
+      display: inline-block;
+      margin-top: 0.9rem;
+      background: #e2e8f0;
       color: #334155;
-      text-align: center;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-weight: 600;
     }
 
     footer {
@@ -127,11 +126,14 @@
       padding: 0.8rem;
       font-size: 0.8rem;
       color: #cbd5e1;
-      background: rgba(9, 25, 48, 0.85);
+      background: rgba(9, 25, 48, 0.88);
     }
   </style>
 </head>
 <body>
+
+  <!-- Background Watermark Image -->
+  <img id="bgImg" class="watermark-layer" src="bg.png" onerror="tryNextExt(this)" alt="TVS Bikes">
 
   <header class="top-header">
     <div class="tvs-brand">
@@ -178,8 +180,11 @@
         <button type="submit" class="btn-login">Login to Dashboard &rarr;</button>
       </form>
 
-      <div class="demo-note">
-        <strong>Demo Login:</strong> Select Role above &amp; click Login (Password: <b>1234</b>)
+      <div style="text-align:center;">
+        <label class="bg-picker-btn">
+          &#128247; Select TVS Bikes Background Photo
+          <input type="file" accept="image/*" style="display:none;" onchange="loadCustomBg(event)">
+        </label>
       </div>
     </div>
   </main>
@@ -189,6 +194,43 @@
   </footer>
 
   <script>
+    let tryStep = 0;
+    const fallbacks = Array.of("bg.jpg", "bg.jpeg", "bg.webp", "tvs-bg.png", "tvs-bg.jpg");
+
+    function tryNextExt(img) {
+      const savedBg = localStorage.getItem('tvs_saved_bg');
+      if (savedBg) {
+        img.src = savedBg;
+        return;
+      }
+      if (tryStep < fallbacks.length) {
+        img.src = fallbacks.at(tryStep);
+        tryStep++;
+      } else {
+        img.style.display = "none";
+      }
+    }
+
+    window.onload = function() {
+      const savedBg = localStorage.getItem('tvs_saved_bg');
+      if (savedBg) {
+        document.getElementById('bgImg').src = savedBg;
+      }
+    };
+
+    function loadCustomBg(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const dataUrl = evt.target.result;
+        document.getElementById('bgImg').style.display = "block";
+        document.getElementById('bgImg').src = dataUrl;
+        localStorage.setItem('tvs_saved_bg', dataUrl);
+      };
+      reader.readAsDataURL(file);
+    }
+
     function setDemo() {
       const r = document.getElementById('role').value;
       document.getElementById('uid').value = (r === "Admin") ? "admin" : (r === "Manager" ? "manager1" : "staff1");
