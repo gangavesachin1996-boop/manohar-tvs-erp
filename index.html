@@ -3,41 +3,190 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Manohar TVS - Login</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Manohar TVS - Sales Management ERP</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: #0b1b32;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Full Screen Watermark Background of TVS All Bikes */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: url('tvs-bg.jpg') center center / cover no-repeat;
+      opacity: 0.42; /* Watermark transparency so bikes are clearly visible behind login */
+      z-index: 0;
+    }
+
+    /* Top Header with TVS Logo */
+    .top-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.9rem 5%;
+      background: rgba(9, 25, 48, 0.85);
+      border-bottom: 3px solid #dc2626;
+      backdrop-filter: blur(5px);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tvs-brand { display: flex; align-items: center; gap: 12px; }
+    .tvs-badge {
+      background: #fff;
+      padding: 5px 14px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    }
+    .tvs-text { font-weight: 900; font-size: 1.5rem; color: #1d4ed8; letter-spacing: 1.5px; font-style: italic; }
+    .dealer-info h2 { color: #fff; font-size: 1.35rem; }
+    .dealer-info span { color: #f87171; }
+    .dealer-info p { color: #cbd5e1; font-size: 0.78rem; }
+
+    /* Center Login Box over Watermark */
+    .center-area {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 1rem;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 410px;
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(8px);
+      padding: 2rem;
+      border-radius: 14px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+      border-top: 6px solid #dc2626;
+      color: #1e293b;
+    }
+
+    .login-title { text-align: center; margin-bottom: 1.4rem; }
+    .login-title h3 { color: #0f294a; font-size: 1.45rem; margin-top: 4px; }
+    .login-title p { color: #475569; font-size: 0.82rem; font-weight: 600; }
+
+    .fg { margin-bottom: 1rem; }
+    .fg label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; color: #1e293b; }
+    .fg input, .fg select {
+      width: 100%;
+      padding: 0.72rem;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    .btn-login {
+      width: 100%;
+      background: #1d4ed8;
+      color: #fff;
+      border: none;
+      padding: 0.9rem;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 0.3rem;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.35);
+    }
+    .btn-login:hover { background: #1e40af; }
+
+    .demo-note {
+      margin-top: 1rem;
+      background: #f1f5f9;
+      padding: 0.7rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      border: 1px dashed #64748b;
+      color: #334155;
+      text-align: center;
+    }
+
+    footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 0.8rem;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      background: rgba(9, 25, 48, 0.85);
+    }
+  </style>
 </head>
-<body class="login-body">
+<body>
 
-  <div class="login-card">
-    <div class="brand">
-      <h1>MANOHAR <span>TVS</span></h1>
-      <p>SALES MANAGEMENT ERP — MAKHMALABAD</p>
+  <header class="top-header">
+    <div class="tvs-brand">
+      <div class="tvs-badge">
+        <svg width="32" height="26" viewBox="0 0 60 48"><path d="M10 38 C15 25, 25 18, 38 14 L46 8 L43 18 L52 20 L40 26 C35 32, 28 38, 18 40 Z" fill="#dc2626"/></svg>
+        <span class="tvs-text">TVS</span>
+      </div>
+      <div class="dealer-info">
+        <h2>MANOHAR <span>TVS</span></h2>
+        <p>Authorized Main Dealer — Makhmalabad Road, Nashik</p>
+      </div>
     </div>
+    <div style="color:#93c5fd; font-size:0.85rem; font-weight:bold;">Sales Management ERP</div>
+  </header>
 
-    <form onsubmit="doLogin(event)">
-      <div class="fg">
-        <label>Select Role</label>
-        <select id="role" onchange="setDemo()">
-          <option value="Admin">Admin (Full Access)</option>
-          <option value="Manager">Manager (Sale Punch &amp; Stock)</option>
-          <option value="Staff">Staff (Enquiry, Quote &amp; Booking)</option>
-        </select>
+  <main class="center-area">
+    <div class="login-card">
+      <div class="login-title">
+        <div style="display:inline-flex; align-items:center; gap:6px;">
+          <svg width="26" height="22" viewBox="0 0 60 48"><path d="M10 38 C15 25, 25 18, 38 14 L46 8 L43 18 L52 20 L40 26 C35 32, 28 38, 18 40 Z" fill="#dc2626"/></svg>
+          <span style="font-weight:900; font-size:1.3rem; color:#1d4ed8; font-style:italic;">TVS</span>
+        </div>
+        <h3>ERP Portal Login</h3>
+        <p>Manohar TVS — Makhmalabad Branch</p>
       </div>
-      <div class="fg">
-        <label>User ID</label>
-        <input type="text" id="uid" value="admin" required>
-      </div>
-      <div class="fg">
-        <label>Password</label>
-        <input type="password" id="pass" value="1234" required>
-      </div>
-      <button type="submit" class="btn-main">Login to Dashboard &rarr;</button>
-    </form>
 
-    <div class="hint">
-      <strong>Demo Login:</strong> Role निवडा आणि Login दाबा. (Password: <b>1234</b>)
+      <form onsubmit="doLogin(event)">
+        <div class="fg">
+          <label>Select Role</label>
+          <select id="role" onchange="setDemo()">
+            <option value="Admin">Admin (Full Access)</option>
+            <option value="Manager">Manager (Sale Punch &amp; Stock)</option>
+            <option value="Staff">Staff (Enquiry, Quote &amp; Booking)</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>User ID</label>
+          <input type="text" id="uid" value="admin" required>
+        </div>
+        <div class="fg">
+          <label>Password</label>
+          <input type="password" id="pass" value="1234" required>
+        </div>
+        <button type="submit" class="btn-login">Login to Dashboard &rarr;</button>
+      </form>
+
+      <div class="demo-note">
+        <strong>Demo Login:</strong> Select Role above &amp; click Login (Password: <b>1234</b>)
+      </div>
     </div>
-  </div>
+  </main>
+
+  <footer>
+    &copy; 2026 Manohar TVS (Makhmalabad, Nashik) | Sales Management Web &amp; Mobile Application
+  </footer>
 
   <script>
     function setDemo() {
