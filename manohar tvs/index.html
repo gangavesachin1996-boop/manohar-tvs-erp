@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manohar TVS - Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-body">
+
+  <div class="login-card">
+    <div class="brand">
+      <h1>MANOHAR <span>TVS</span></h1>
+      <p>SALES MANAGEMENT ERP — MAKHMALABAD</p>
+    </div>
+
+    <form onsubmit="doLogin(event)">
+      <div class="fg">
+        <label>Select Role</label>
+        <select id="role" onchange="setDemo()">
+          <option value="Admin">Admin (Full Access)</option>
+          <option value="Manager">Manager (Sale Punch &amp; Stock)</option>
+          <option value="Staff">Staff (Enquiry, Quote &amp; Booking)</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>User ID</label>
+        <input type="text" id="uid" value="admin" required>
+      </div>
+      <div class="fg">
+        <label>Password</label>
+        <input type="password" id="pass" value="1234" required>
+      </div>
+      <button type="submit" class="btn-main">Login to Dashboard &rarr;</button>
+    </form>
+
+    <div class="hint">
+      <strong>Demo Login:</strong> Role निवडा आणि Login दाबा. (Password: <b>1234</b>)
+    </div>
+  </div>
+
+  <script>
+    function setDemo() {
+      const r = document.getElementById('role').value;
+      document.getElementById('uid').value = (r === "Admin") ? "admin" : (r === "Manager" ? "manager1" : "staff1");
+    }
+
+    function doLogin(e) {
+      e.preventDefault();
+      const user = {
+        uid: document.getElementById('uid').value.trim(),
+        role: document.getElementById('role').value,
+        branch: "Manohar TVS - Makhmalbad"
+      };
+      localStorage.setItem('tvs_user', JSON.stringify(user));
+      window.location.href = 'dashboard.html';
+    }
+  </script>
+</body>
+</html>
